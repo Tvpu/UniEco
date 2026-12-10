@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="UniEco: prototipo web móvil responsive para movilidad en bicicleta, asistente Carboncin IA y recomendaciones de reducción de huella de carbono.">
+  <title>UniEco | Movilidad Sostenible y Carboncin IA</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <script src="./js/app.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Encabezado fijo con navegación integrada (en móvil el nav pasa a barra inferior fija) -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+          </svg>
+        </span>
+        <div>
+          <p class="brand-name">UniEco</p>
+          <p class="brand-tagline">Movilidad verde universitaria</p>
+        </div>
+      </div>
+
+      <span class="proto-pill" aria-label="Prototipo interactivo con simulaciones">Prototipo HCI</span>
+
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button type="button" class="nav-btn is-active" data-view="rutas" aria-controls="view-rutas" aria-current="page">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="5.5" cy="17.5" r="3.5"></circle>
+            <circle cx="18.5" cy="17.5" r="3.5"></circle>
+            <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"></path>
+            <path d="M12 17.5V14l-3-3 4-3 2 3h2"></path>
+          </svg>
+          <span>Rutas</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="chatbox" aria-controls="view-chatbox">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 8V4H8"></path>
+            <rect width="16" height="12" x="4" y="8" rx="2"></rect>
+            <path d="M2 14h2"></path>
+            <path d="M20 14h2"></path>
+            <path d="M15 13v2"></path>
+            <path d="M9 13v2"></path>
+          </svg>
+          <span>Chatbox</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-view="recomendaciones" aria-controls="view-recomendaciones">
+          <svg class="nav-icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
+            <path d="M8 7h8"></path>
+            <path d="M8 11h6"></path>
+          </svg>
+          <span>Recomendaciones</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main">
+    <p id="global-status" class="sr-only" role="status" aria-live="polite"></p>
+
+    <!-- ======================================================
+         PANTALLA 1: RUTAS EN BICICLETA
+         ====================================================== -->
+    <section id="view-rutas" class="screen is-active" aria-labelledby="rutas-heading">
+      <div class="screen-header">
+        <div>
+          <h1 id="rutas-heading">Rutas en bicicleta</h1>
+          <p class="screen-subtitle">Visualiza tu trayecto ciclable y el ahorro estimado de emisiones.</p>
+        </div>
+        <span id="route-ai-badge" class="ai-badge">Sugerido por IA · Simulación</span>
+      </div>
+
+      <!-- Parte superior: Origen y Destino -->
+      <article class="card route-points-card" aria-label="Puntos de origen y destino">
+        <form id="route-form" class="route-form" novalidate>
+          <div class="route-inputs-grid">
+            <div class="form-field">
+              <label for="origin-input">Punto de origen</label>
+              <input
+                type="text"
+                id="origin-input"
+                name="origin"
+                value="Parque Kennedy, Miraflores"
+                required
+                aria-invalid="false"
+                aria-describedby="origin-error"
+              >
+              <p id="origin-error" class="field-error" hidden></p>
+            </div>
+
+            <div class="form-field">
+              <label for="destination-input">Punto de destino</label>
+              <input
+                type="text"
+                id="destination-input"
+                name="destination"
+                value="Campus UniEco, Surco"
+                required
+                aria-invalid="false"
+                aria-describedby="destination-error"
+              >
+              <p id="destination-error" class="field-error" hidden></p>
+            </div>
+          </div>
+
+          <div class="route-form-actions">
+            <button type="submit" class="btn btn-accent">Actualizar etiqueta en mapa</button>
+            <button type="button" id="reset-route-btn" class="btn btn-outline">Restaurar ruta ejemplo</button>
+          </div>
+        </form>
+      </article>
+
+      <!-- Centro de la pantalla: Mapa simulado con una ruta preestablecida -->
+      <article class="card map-card" aria-label="Mapa simulado de ruta ciclista">
+        <div class="map-header">
+          <p class="map-title">Mapa simulado · Ciclovía segregada</p>
+          <span class="map-chip">Ruta única de ejemplo</span>
+        </div>
+
+        <figure class="map-stage">
+          <svg class="simulated-map" viewBox="0 0 640 340" role="img" aria-labelledby="map-svg-title map-svg-desc">
+            <title id="map-svg-title">Mapa simulado de ruta en bicicleta de origen a destino</title>
+            <desc id="map-svg-desc">Mapa urbano ilustrativo que conecta el punto de origen A con el punto de destino B mediante una ciclovía marcada en naranja.</desc>
+
+            <!-- Fondo urbano -->
+            <rect x="0" y="0" width="640" height="340" rx="14" fill="#EDF5EE"></rect>
+
+            <!-- Áreas verdes / parques -->
+            <rect x="34" y="28" width="128" height="84" rx="12" fill="#C8E6C9"></rect>
+            <rect x="458" y="34" width="144" height="74" rx="12" fill="#C8E6C9"></rect>
+            <rect x="236" y="218" width="150" height="88" rx="12" fill="#C8E6C9"></rect>
+
+            <!-- Manzanas urbanas -->
+            <rect x="184" y="32" width="110" height="62" rx="8" fill="#FFFFFF" stroke="#D1E3D4" stroke-width="2"></rect>
+            <rect x="314" y="32" width="120" height="62" rx="8" fill="#FFFFFF" stroke="#D1E3D4" stroke-width="2"></rect>
+            <rect x="40" y="138" width="116" height="70" rx="8" fill="#FFFFFF" stroke="#D1E3D4" stroke-width="2"></rect>
+            <rect x="184" y="122" width="118" height="74" rx="8" fill="#FFFFFF" stroke="#D1E3D4" stroke-width="2"></rect>
+            <rect x="328" y="122" width="108" height="74" rx="8" fill="#FFFFFF" stroke="#D1E3D4" stroke-width="2"></rect>
+            <rect x="462" y="136" width="138" height="68" rx="8" fill="#FFFFFF" stroke="#D1E3D4" stroke-width="2"></rect>
+            <rect x="40" y="232" width="166" height="72" rx="8" fill="#FFFFFF" stroke="#D1E3D4" stroke-width="2"></rect>
+            <rect x="414" y="226" width="186" height="78" rx="8" fill="#FFFFFF" stroke="#D1E3D4" stroke-width="2"></rect>
+
+            <!-- Avenidas secundarias -->
+            <line x1="170" y1="0" x2="170" y2="340" stroke="#DCE8DE" stroke-width="10"></line>
+            <line x1="312" y1="0" x2="312" y2="340" stroke="#DCE8DE" stroke-width="10"></line>
+            <line x1="448" y1="0" x2="448" y2="340" stroke="#DCE8DE" stroke-width="10"></line>
+            <line x1="0" y1="114" x2="640" y2="114" stroke="#DCE8DE" stroke-width="10"></line>
+            <line x1="0" y1="212" x2="640" y2="212" stroke="#DCE8DE" stroke-width="10"></line>
+
+            <!-- Nombres de avenidas -->
+            <text x="195" y="110" fill="#35523A" font-size="11" font-weight="600">Av. Arequipa · Ciclovía</text>
+            <text x="330" y="208" fill="#35523A" font-size="11" font-weight="600">Av. Benavides · Tramo seguro</text>
+
+            <!-- Ruta preestablecida en bicicleta (sombra y trazo principal) -->
+            <path
+              id="map-route-shadow"
+              d="M 96 260 L 170 260 L 170 114 L 448 114 L 448 76 L 538 76"
+              fill="none"
+              stroke="#FFFFFF"
+              stroke-width="11"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+            <path
+              id="map-route-path"
+              d="M 96 260 L 170 260 L 170 114 L 448 114 L 448 76 L 538 76"
+              fill="none"
+              stroke="#C2410C"
+              stroke-width="6"
+              stroke-dasharray="10 6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ></path>
+
+            <!-- Punto intermedio de estación de bicicletas -->
+            <circle cx="312" cy="114" r="7" fill="#1B5E20" stroke="#FFFFFF" stroke-width="2.5"></circle>
+            <rect x="252" y="80" width="120" height="22" rx="6" fill="#1B5E20"></rect>
+            <text x="312" y="95" text-anchor="middle" fill="#FFFFFF" font-size="10.5" font-weight="600">Estación Bici · 2.4 km</text>
+
+            <!-- Marcador Origen (A) -->
+            <circle cx="96" cy="260" r="14" fill="#1B5E20" stroke="#FFFFFF" stroke-width="3"></circle>
+            <text x="96" y="264" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">A</text>
+            <rect x="20" y="282" width="184" height="28" rx="6" fill="#FFFFFF" stroke="#1B5E20" stroke-width="1.5"></rect>
+            <text id="map-origin-label" x="112" y="300" text-anchor="middle" fill="#1A241E" font-size="11" font-weight="700">Parque Kennedy, Miraflores</text>
+
+            <!-- Marcador Destino (B) -->
+            <circle cx="538" cy="76" r="14" fill="#C2410C" stroke="#FFFFFF" stroke-width="3"></circle>
+            <text x="538" y="80" text-anchor="middle" fill="#FFFFFF" font-size="12" font-weight="700">B</text>
+            <rect x="442" y="26" width="182" height="28" rx="6" fill="#FFFFFF" stroke="#C2410C" stroke-width="1.5"></rect>
+            <text id="map-destination-label" x="533" y="44" text-anchor="middle" fill="#1A241E" font-size="11" font-weight="700">Campus UniEco, Surco</text>
+          </svg>
+          <figcaption class="map-caption">
+            Representación estática simulada. No utiliza GPS ni datos de tráfico en tiempo real.
+          </figcaption>
+        </figure>
+      </article>
+
+      <!-- Parte inferior de Rutas: Tiempo, Distancia y Reducción de Carbono -->
+      <article class="card metrics-card" aria-labelledby="metrics-heading">
+        <div class="metrics-header">
+          <h2 id="metrics-heading">Resumen del recorrido en bicicleta</h2>
+          <span class="eco-pill">Emisión directa: 0 g CO₂</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <span class="metric-label">Tiempo estimado</span>
+            <strong id="metric-time" class="metric-value">18 min</strong>
+            <span class="metric-note">Ritmo urbano 16 km/h</span>
+          </div>
+
+          <div class="metric-box">
+            <span class="metric-label">Distancia</span>
+            <strong id="metric-distance" class="metric-value">4.8 km</strong>
+            <span class="metric-note">88% por ciclovía</span>
+          </div>
+
+          <div class="metric-box metric-box-highlight">
+            <span class="metric-label">Reducción de carbono</span>
+            <strong id="metric-co2" class="metric-value">-1.08 kg CO₂</strong>
+            <span id="metric-co2-detail" class="metric-note">Frente a auto a gasolina</span>
+          </div>
+        </div>
+
+        <!-- Controles Human-AI para transparencia y agencia -->
+        <div class="ai-controls" aria-label="Controles de sugerencia de IA para rutas">
+          <button type="button" id="route-criteria-btn" class="btn btn-secondary-soft" aria-expanded="false" aria-controls="route-criteria-panel">
+            Ver criterios
+          </button>
+          <button type="button" id="route-confirm-btn" class="btn btn-primary">
+            Confirmar ruta manualmente
+          </button>
+          <button type="button" id="route-dismiss-btn" class="btn btn-outline">
+            Rechazar sugerencia IA
+          </button>
+          <button type="button" id="route-undo-btn" class="btn btn-outline" hidden>
+            Deshacer rechazo
+          </button>
+          <button type="button" id="route-mode-btn" class="btn btn-outline">
+            Cambiar a modo manual
+          </button>
+        </div>
+
+        <div id="route-criteria-panel" class="criteria-panel" hidden>
+          <h3>Criterios de la estimación (Simulación)</h3>
+          <ul>
+            <li><strong>Prioridad de ciclovía:</strong> Se pondera el tramo segregado por Av. Arequipa y Av. Benavides para reducir exposición vehicular.</li>
+            <li><strong>Cálculo de carbono evitado:</strong> Factor referencial de 225 g CO₂/km para automóvil urbano frente a 0 g CO₂/km en bicicleta convencional.</li>
+            <li><strong>Limitación:</strong> Valores ilustrativos de prototipo; no contemplan obras viales ni clima actual.</li>
+          </ul>
+        </div>
+
+        <p id="route-status" class="status-banner" role="status" aria-live="polite" hidden></p>
+      </article>
+    </section>
+
+    <!-- ======================================================
+         PANTALLA 2: CHATBOX — CARBONCIN IA
+         ====================================================== -->
+    <section id="view-chatbox" class="screen" aria-labelledby="chat-heading" hidden>
+      <div class="screen-header">
+        <div>
+          <h1 id="chat-heading">Carboncin IA</h1>
+          <p class="screen-subtitle">Asistente conversacional para reducir tu huella de carbono diaria.</p>
+        </div>
+        <div class="header-actions-inline">
+          <span id="chat-ai-badge" class="ai-badge">Sugerido por IA · Simulación</span>
+          <button type="button" id="chat-mode-btn" class="btn btn-outline btn-sm">Cambiar a modo manual</button>
+        </div>
+      </div>
+
+      <!-- Aviso permanente de transparencia y posibles errores -->
+      <div class="ai-warning-box" role="note">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <p><strong>Aviso de transparencia:</strong> Carboncin IA es una simulación académica y puede cometer errores o presentar datos aproximados. Verifica cualquier recomendación antes de aplicarla.</p>
+      </div>
+
+      <!-- Entorno conversacional estilo Gemini -->
+      <div id="chat-ai-workspace" class="chat-shell card">
+        <div class="chat-welcome">
+          <div class="robot-avatar-lg" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 8V4H8"></path>
+              <rect width="16" height="12" x="4" y="8" rx="2"></rect>
+              <path d="M2 14h2"></path>
+              <path d="M20 14h2"></path>
+              <path d="M15 13v2"></path>
+              <path d="M9 13v2"></path>
+            </svg>
+          </div>
+          <div>
+            <h2>Hola, soy Carboncin IA</h2>
+            <p>Pregúntame sobre rutas en bici, ahorro energético, reciclaje o alimentación baja en carbono.</p>
+          </div>
+        </div>
+
+        <!-- Sugerencias iniciales para calibrar expectativas -->
+        <div class="prompt-suggestions" aria-label="Ejemplos de consultas">
+          <button type="button" class="prompt-chip" data-prompt="¿Cuánto CO₂ ahorro si voy en bicicleta al campus 3 veces por semana?">
+            Ahorro de CO₂ yendo en bici
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="Dame 3 acciones simples para reducir energía en mi cuarto de estudiante.">
+            Ahorrar energía en casa
+          </button>
+          <button type="button" class="prompt-chip" data-prompt="¿Cómo puedo armar una lonchera universitaria con baja huella de carbono?">
+            Alimentación sostenible
+          </button>
+        </div>
+
+        <!-- Historial de mensajes -->
+        <div id="chat-messages" class="chat-messages" aria-live="polite" aria-label="Historial de conversación con Carboncin IA"></div>
+
+        <!-- Simulación de audio / transcripción editable -->
+        <div id="voice-panel" class="voice-panel" hidden>
+          <div class="voice-panel-top">
+            <span class="ai-badge">Transcripción de voz · Simulación IA</span>
+            <span id="voice-timer" class="voice-timer">00:03</span>
+          </div>
+          <p id="voice-transcript-preview" class="voice-preview"></p>
+          <div class="voice-actions">
+            <button type="button" id="voice-insert-btn" class="btn btn-primary btn-sm">Usar transcripción editable</button>
+            <button type="button" id="voice-send-audio-btn" class="btn btn-accent btn-sm">Enviar nota de audio</button>
+            <button type="button" id="voice-cancel-btn" class="btn btn-outline btn-sm">Descartar audio</button>
+          </div>
+        </div>
+
+        <p id="voice-status" class="status-banner" role="status" aria-live="polite" hidden></p>
+
+        <!-- Barra inferior del chat -->
+        <form id="chat-form" class="chat-composer" novalidate>
+          <div class="composer-input-wrap">
+            <label for="chat-input" class="sr-only">Escribe tu consulta para Carboncin IA</label>
+            <input
+              type="text"
+              id="chat-input"
+              name="message"
+              placeholder="Pregúntale a Carboncin IA sobre tu huella de carbono..."
+              autocomplete="off"
+              aria-invalid="false"
+              aria-describedby="chat-error chat-disclaimer-mini"
+            >
+            <p id="chat-error" class="field-error" hidden></p>
+          </div>
+
+          <div class="composer-buttons">
+            <button
+              type="button"
+              id="voice-record-btn"
+              class="btn btn-icon-secondary"
+              aria-pressed="false"
+              aria-label="Grabar audio simulado para transcribir con Carboncin IA"
+              title="Enviar audio (simulación)"
+            >
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="22"></line>
+              </svg>
+              <span>Audio</span>
+            </button>
+
+            <button type="submit" class="btn btn-accent">
+              <span>Enviar</span>
+            </button>
+          </div>
+        </form>
+        <p id="chat-disclaimer-mini" class="composer-disclaimer">
+          Carboncin IA puede cometer errores. Revisa los criterios de cada respuesta antes de confirmar acciones.
+        </p>
+      </div>
+
+      <!-- Alternativa determinista sin IA (Modo Manual) -->
+      <article id="chat-manual-workspace" class="card manual-guide" hidden>
+        <div class="manual-guide-header">
+          <div>
+            <h2>Modo manual: Guía verificada sin IA</h2>
+            <p>Consulta reglas fijas de referencia sin respuestas generadas por inteligencia artificial.</p>
+          </div>
+          <button type="button" id="back-to-ai-chat-btn" class="btn btn-primary btn-sm">Volver a Carboncin IA</button>
+        </div>
+
+        <ul class="manual-list">
+          <li><strong>Transporte urbano:</strong> Reemplazar 10 km semanales en auto por bicicleta evita alrededor de 2.2 kg de CO₂ cada semana.</li>
+          <li><strong>Energía en el hogar:</strong> Apagar regletas en modo espera y usar iluminación LED reduce entre 8% y 15% el consumo eléctrico mensual.</li>
+          <li><strong>Consumo y residuos:</strong> Llevar botella reutilizable y táper al campus evita más de 150 envases desechables por ciclo académico.</li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- ======================================================
+         PANTALLA 3: RECOMENDACIONES
+         ====================================================== -->
+    <section id="view-recomendaciones" class="screen" aria-labelledby="rec-heading" hidden>
+      <div class="screen-header">
+        <div>
+          <h1 id="rec-heading">Recomendaciones sostenibles</h1>
+          <p class="screen-subtitle">Explora ideas prácticas, actividades y noticias para reducir tu huella de carbono.</p>
+        </div>
+      </div>
+
+      <!-- Buscador por texto o voz simulada -->
+      <article class="card search-card" aria-label="Buscador de publicaciones">
+        <form id="search-form" class="search-form" novalidate>
+          <div class="search-input-group">
+            <label for="search-input">Buscar posts por palabra clave</label>
+            <div class="search-row">
+              <input
+                type="search"
+                id="search-input"
+                name="query"
+                placeholder="Ej. bicicleta, energía, compost, reciclaje..."
+                aria-invalid="false"
+                aria-describedby="search-error"
+              >
+              <button
+                type="button"
+                id="voice-search-btn"
+                class="btn btn-icon-secondary"
+                aria-label="Activar búsqueda por voz simulada"
+                title="Búsqueda por voz (simulación)"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <line x1="12" y1="19" x2="12" y2="22"></line>
+                </svg>
+                <span>Voz</span>
+              </button>
+              <button type="submit" class="btn btn-accent">Buscar</button>
+            </div>
+            <p id="search-error" class="field-error" hidden></p>
+          </div>
+        </form>
+        <p id="search-status" class="status-banner" role="status" aria-live="polite" hidden></p>
+      </article>
+
+      <!-- Estado vacío si no hay coincidencias -->
+      <article id="rec-empty-state" class="card empty-state" hidden>
+        <h2>No se encontraron publicaciones</h2>
+        <p>Prueba con otro término de búsqueda o restablece los filtros activos para ver todos los posts.</p>
+        <button type="button" id="reset-filters-btn" class="btn btn-accent">Restablecer filtros</button>
+      </article>
+
+      <!-- Fila 1: Sugerencias para ti (con etiquetado IA y controles) -->
+      <section class="carousel-section" aria-labelledby="suggested-heading">
+        <div class="section-bar">
+          <div class="section-title-group">
+            <h2 id="suggested-heading">Sugerencias para ti</h2>
+            <span id="rec-ai-badge" class="ai-badge">Sugerido por IA · Simulación</span>
+          </div>
+          <div class="carousel-nav" aria-label="Controles de carrusel Sugerencias para ti">
+            <button type="button" id="suggested-prev" class="btn btn-circle" aria-label="Ver sugerencias anteriores">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button type="button" id="suggested-next" class="btn btn-circle btn-circle-accent" aria-label="Ver sugerencias siguientes">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="ai-controls-compact">
+          <button type="button" id="rec-criteria-btn" class="btn btn-secondary-soft btn-sm" aria-expanded="false" aria-controls="rec-criteria-panel">
+            Ver criterios
+          </button>
+          <button type="button" id="rec-mode-btn" class="btn btn-outline btn-sm">
+            Cambiar a modo manual
+          </button>
+        </div>
+
+        <div id="rec-criteria-panel" class="criteria-panel" hidden>
+          <h3>¿Por qué ves estas sugerencias? (Simulación)</h3>
+          <p>El recomendador simulado prioriza contenidos relacionados con tu uso de bicicleta en UniEco, ahorro energético en vivienda estudiantil y reducción de residuos diarios. Puedes descartar tarjetas o cambiar al orden manual.</p>
+        </div>
+
+        <div id="rec-undo-banner" class="undo-banner" role="status" aria-live="polite" hidden>
+          <span id="rec-undo-text">Sugerencia descartada de esta sesión.</span>
+          <button type="button" id="rec-undo-btn" class="btn btn-outline btn-sm">Deshacer</button>
+        </div>
+
+        <div id="suggested-carousel" class="posts-row" tabindex="0" aria-label="Carrusel de sugerencias para ti"></div>
+      </section>
+
+      <!-- Fila 2: Posts nuevos -->
+      <section class="carousel-section" aria-labelledby="new-posts-heading">
+        <div class="section-bar">
+          <div class="section-title-group">
+            <h2 id="new-posts-heading">Posts nuevos</h2>
+            <span class="manual-pill">Orden cronológico</span>
+          </div>
+          <div class="carousel-nav" aria-label="Controles de carrusel Posts nuevos">
+            <button type="button" id="new-prev" class="btn btn-circle" aria-label="Ver posts nuevos anteriores">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button type="button" id="new-next" class="btn btn-circle btn-circle-accent" aria-label="Ver posts nuevos siguientes">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="new-carousel" class="posts-row" tabindex="0" aria-label="Carrusel de posts nuevos"></div>
+      </section>
+
+      <!-- Lista de categorías -->
+      <section class="categories-section card" aria-labelledby="categories-heading">
+        <div class="categories-header">
+          <h2 id="categories-heading">Categorías de publicaciones</h2>
+          <p class="categories-subtitle">Selecciona una categoría para filtrar ambas filas.</p>
+        </div>
+        <ul id="category-list" class="category-list" aria-label="Filtros por categoría"></ul>
+      </section>
+    </section>
+  </main>
+
+  <!-- Modal accesible para lectura completa de posts -->
+  <div id="post-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <article class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-badges">
+          <span id="modal-category" class="post-cat-badge"></span>
+          <span id="modal-ai-tag" class="ai-badge" hidden>Sugerido por IA · Simulación</span>
+        </div>
+        <button type="button" id="modal-close-btn" class="btn btn-outline btn-sm" aria-label="Cerrar artículo">
+          Cerrar ✕
+        </button>
+      </div>
+
+      <h2 id="modal-title" class="modal-title"></h2>
+      <p id="modal-meta" class="modal-meta"></p>
+
+      <div class="modal-impact-box">
+        <strong>Impacto estimado:</strong> <span id="modal-impact"></span>
+      </div>
+
+      <div id="modal-body" class="modal-body"></div>
+
+      <p id="modal-source" class="modal-source"></p>
+
+      <div class="modal-actions">
+        <button type="button" id="modal-save-btn" class="btn btn-primary">Guardar artículo</button>
+        <button type="button" id="modal-close-footer-btn" class="btn btn-outline">Volver a recomendaciones</button>
+      </div>
+      <p id="modal-status" class="status-banner" role="status" aria-live="polite" hidden></p>
+    </article>
+  </div>
+
+  <!-- Pie de página semántico con alcance transparente -->
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <p><strong>UniEco</strong> · Prototipo académico UX/UI para HCI.</p>
+      <p>Alcance del prototipo: el mapa de rutas, el reconocimiento de voz, las recomendaciones personalizadas y las respuestas de Carboncin IA son simulaciones locales sin conexión a servidores externos ni GPS real.</p>
+      <p><a href="#main-content" class="footer-link">Volver al inicio del contenido</a></p>
+    </div>
+  </footer>
+</body>
+</html>
